@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+tmp/
+uploads/
+dist/
+.git/
+.env
+.env.*
+package-lock.json

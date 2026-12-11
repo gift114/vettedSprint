@@ -1,0 +1,55 @@
+{
+  "name": "skills-assessment-backend",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "node scripts/run-tests.js",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test:watch": "node scripts/run-tests.js --watch",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "knex migrate:latest",
+    "db:rollback": "knex migrate:rollback",
+    "db:status": "knex migrate:status",
+    "db:make": "knex migrate:make",
+    "db:seed": "knex seed:run",
+    "account:create": "node scripts/create-privileged-user.js",
+    "test:db": "RUN_DB_TESTS=true DB_NAME=skills_assessment_accounts node scripts/run-tests.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@imagekit/nodejs": "^7.15.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.1",
+    "joi": "^18.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "knex": "^3.3.0",
+    "nodemailer": "^10.6.6",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "pino-pretty": "^13.2.0",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
+  }
+}

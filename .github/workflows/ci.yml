@@ -1,0 +1,74 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    name: Backend Quality Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: skills_assessment_accounts
+          POSTGRES_USER: skills_admin
+          POSTGRES_PASSWORD: ci_test_password_only
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U skills_admin -d skills_assessment_accounts"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      LOG_LEVEL: silent
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5433
+      DB_NAME: skills_assessment_accounts
+      DB_USER: skills_admin
+      DB_PASSWORD: ci_test_password_only
+      DB_SSL: 'false'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify bcrypt installation
+        run: node -e "require('bcrypt')"
+
+      - name: Check code formatting
+        run: npm run format:check
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Apply database migrations
+        run: npm run db:migrate
+
+      - name: Run automated and database integration tests
+        run: npm run test:db
