@@ -41,6 +41,7 @@ const envSchema = Joi.object({
   SMTP_SECURE: Joi.boolean(),
   SMTP_USER: Joi.string(),
   SMTP_PASSWORD: Joi.string(),
+  SMTP_FROM_NAME: Joi.string().default('Skills Assessment Platform'),
   SMTP_FROM_EMAIL: Joi.string().email(),
 
   TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(5).default(0),
@@ -114,6 +115,16 @@ module.exports = Object.freeze({
     privateKey: value.IMAGEKIT_PRIVATE_KEY,
     urlEndpoint: value.IMAGEKIT_URL_ENDPOINT,
     folder: value.IMAGEKIT_FOLDER,
+  }),
+
+  smtp: Object.freeze({
+    host: value.SMTP_HOST,
+    port: value.SMTP_PORT,
+    secure: value.SMTP_SECURE,
+    user: value.SMTP_USER,
+    password: value.SMTP_PASSWORD,
+    fromName: value.SMTP_FROM_NAME,
+    fromEmail: value.SMTP_FROM_EMAIL,
   }),
 
   cors: Object.freeze({

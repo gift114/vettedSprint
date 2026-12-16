@@ -1,5 +1,5 @@
 const nodemailer = require('nodemailer');
-require('../config/env');
+const config = require('../config/env');
 
 let transporter;
 
@@ -10,13 +10,13 @@ function getTransporter() {
 
   if (!transporter) {
     transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT),
-      secure: process.env.SMTP_SECURE === 'true',
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.secure,
       requireTLS: true,
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD,
+        user: config.smtp.user,
+        pass: config.smtp.password,
       },
       connectionTimeout: 15000,
       greetingTimeout: 15000,
@@ -30,8 +30,8 @@ function getTransporter() {
 async function sendEmail({ to, subject, text }) {
   return getTransporter().sendMail({
     from: {
-      name: process.env.SMTP_FROM_NAME,
-      address: process.env.SMTP_FROM_EMAIL,
+      name: config.smtp.fromName,
+      address: config.smtp.fromEmail,
     },
     to,
     subject,
