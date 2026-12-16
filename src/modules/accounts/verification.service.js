@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const db = require('../../config/database');
 const otp = require('../../services/otp.service');
 const emailService = require('../../services/email.service');
+const logger = require('../../config/logger');
 const AppError = require('../../utils/AppError');
 
 async function issueCode(trx, user) {
@@ -30,7 +31,15 @@ async function deliverCode(email, code) {
   try {
     await emailService.sendVerificationCode(email, code);
     return true;
-  } catch {
+  } catch (error) {
+    logger.warn(
+      {
+        errorName: error.name,
+        errorCode: error.code,
+        responseCode: error.responseCode,
+      },
+      'Verification email delivery failed'
+    );
     return false;
   }
 }
