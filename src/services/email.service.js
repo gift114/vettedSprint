@@ -1,7 +1,14 @@
 const nodemailer = require('nodemailer');
-const config = require('../config/env');
+require('../config/env');
+
+const EMAIL_API_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const EMAIL_API_TIMEOUT_MS = 10000;
 
 let transporter;
+
+function usesEmailApi() {
+  return Boolean(process.env.BREVO_API_KEY);
+}
 
 function getTransporter() {
   if (process.env.NODE_ENV === 'test') {
@@ -10,13 +17,13 @@ function getTransporter() {
 
   if (!transporter) {
     transporter = nodemailer.createTransport({
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT),
+      secure: process.env.SMTP_SECURE === 'true',
       requireTLS: true,
       auth: {
-        user: config.smtp.user,
-        pass: config.smtp.password,
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
       },
       connectionTimeout: 15000,
       greetingTimeout: 15000,
@@ -27,11 +34,48 @@ function getTransporter() {
   return transporter;
 }
 
+// Sends over HTTPS (port 443) for hosts that block outbound SMTP,
+// such as the free plans of Railway and Render.
+async function sendWithEmailApi({ to, subject, text }) {
+  const response = await fetch(EMAIL_API_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': process.env.BREVO_API_KEY,
+    },
+    body: JSON.stringify({
+      sender: {
+        name: process.env.SMTP_FROM_NAME || 'Skills Assessment Platform',
+        email: process.env.SMTP_FROM_EMAIL,
+      },
+      to: [{ email: to }],
+      subject,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(EMAIL_API_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    // The response body is deliberately not copied into the error so that
+    // recipient details never reach the logs.
+    const error = new Error('Email API request failed');
+    error.code = `EMAIL_API_${response.status}`;
+    throw error;
+  }
+
+  return response.json().catch(() => ({}));
+}
+
 async function sendEmail({ to, subject, text }) {
+  if (usesEmailApi()) {
+    return sendWithEmailApi({ to, subject, text });
+  }
+
   return getTransporter().sendMail({
     from: {
-      name: config.smtp.fromName,
-      address: config.smtp.fromEmail,
+      name: process.env.SMTP_FROM_NAME,
+      address: process.env.SMTP_FROM_EMAIL,
     },
     to,
     subject,

@@ -12,6 +12,8 @@ const result = spawnSync(
       JWT_SECRET: randomBytes(64).toString('hex'),
       OTP_SECRET: randomBytes(64).toString('hex'),
       JWT_EXPIRES_IN: '15m',
+      // Tests must never send real email.
+      BREVO_API_KEY: '',
     },
   }
 );

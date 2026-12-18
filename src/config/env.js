@@ -41,8 +41,9 @@ const envSchema = Joi.object({
   SMTP_SECURE: Joi.boolean(),
   SMTP_USER: Joi.string(),
   SMTP_PASSWORD: Joi.string(),
-  SMTP_FROM_NAME: Joi.string().default('Skills Assessment Platform'),
   SMTP_FROM_EMAIL: Joi.string().email(),
+
+  BREVO_API_KEY: Joi.string().allow('').default(''),
 
   TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(5).default(0),
 
@@ -72,15 +73,18 @@ if (
 }
 
 if (value.NODE_ENV === 'production') {
-  const required = [
-    'OTP_SECRET',
-    'SMTP_HOST',
-    'SMTP_PORT',
-    'SMTP_SECURE',
-    'SMTP_USER',
-    'SMTP_PASSWORD',
-    'SMTP_FROM_EMAIL',
-  ];
+  // Email goes out either over HTTPS (BREVO_API_KEY) or over SMTP.
+  const required = value.BREVO_API_KEY
+    ? ['OTP_SECRET', 'SMTP_FROM_EMAIL']
+    : [
+        'OTP_SECRET',
+        'SMTP_HOST',
+        'SMTP_PORT',
+        'SMTP_SECURE',
+        'SMTP_USER',
+        'SMTP_PASSWORD',
+        'SMTP_FROM_EMAIL',
+      ];
 
   const missing = required.filter(
     (key) => value[key] === undefined || value[key] === ''
@@ -115,16 +119,6 @@ module.exports = Object.freeze({
     privateKey: value.IMAGEKIT_PRIVATE_KEY,
     urlEndpoint: value.IMAGEKIT_URL_ENDPOINT,
     folder: value.IMAGEKIT_FOLDER,
-  }),
-
-  smtp: Object.freeze({
-    host: value.SMTP_HOST,
-    port: value.SMTP_PORT,
-    secure: value.SMTP_SECURE,
-    user: value.SMTP_USER,
-    password: value.SMTP_PASSWORD,
-    fromName: value.SMTP_FROM_NAME,
-    fromEmail: value.SMTP_FROM_EMAIL,
   }),
 
   cors: Object.freeze({
